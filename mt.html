@@ -1,58 +1,248 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="lv">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VD</title>
 
-<title>VD</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap');
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap');
+    * {
+      box-sizing: border-box;
+    }
 
-* {
-  box-sizing: border-box;
-}
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
 
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  background: #fff;
-}
+    body {
+      font-family: 'Podkova', Georgia, serif;
+      background: white;
+    }
 
-body {
-  font-family: 'Podkova', Georgia, serif;
-  color: #000;
-  position: relative;
-  isolation: isolate;
-}
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+    }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url('mt-fons.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0.7;
-  z-index: -1;
-}
+    /* Fona attēls */
+    #stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('mt-fons.jpg') center / cover no-repeat;
+      opacity: 0.3;
+      z-index: 0;
+      pointer-events: none;
+    }
 
-a {
-  position: absolute;
-  top: 20px;
-  left: 24px;
-  color: #000;
-  text-decoration: none;
-  font-size: 30px;
-  font-weight: 700;
-}
-</style>
+    /* Atgriešanās poga */
+    .back {
+      position: absolute;
+      top: 20px;
+      left: 25px;
+      z-index: 20;
+      color: black;
+      text-decoration: none;
+      font-size: 38px;
+    }
+
+    /* Pārvietojamie PNG attēli */
+    .draggable {
+      position: absolute;
+      display: block;
+      width: 180px;
+      max-width: 30vw;
+      height: auto;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    .draggable:active {
+      cursor: grabbing;
+    }
+
+    .draggable.dragging {
+      z-index: 10;
+    }
+
+    /* Attēlu galerija */
+    .gallery {
+      position: absolute;
+      left: 50%;
+      bottom: 25px;
+      transform: translateX(-50%);
+      width: min(420px, 85vw);
+      z-index: 15;
+      text-align: center;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 220px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gallery-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+      margin-top: 8px;
+    }
+
+    .gallery button {
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: 30px;
+      cursor: pointer;
+      color: black;
+    }
+
+    .gallery button:hover {
+      opacity: 0.5;
+    }
+
+    @media (max-width: 600px) {
+      .draggable {
+        width: 120px;
+      }
+
+      .gallery img {
+        height: 160px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<a href="index.html" aria-label="Atpakaļ">←</a>
+  <main id="stage">
+
+    <a class="back" href="index.html">←</a>
+
+    <!-- Pārvietojamie PNG attēli -->
+    <img class="draggable" src="mt1.png"
+         style="left: 15%; top: 20%;">
+
+    <img class="draggable" src="mt2.png"
+         style="left: 55%; top: 15%;">
+
+    <img class="draggable" src="mt3.png"
+         style="left: 75%; top: 55%;">
+
+    <img class="draggable" src="mt4.png"
+         style="left: 25%; top: 60%;">
+
+    <!-- Galerija -->
+    <div class="gallery">
+      <img id="galleryImage" src="galerija1.jpg" alt="Galerijas attēls">
+
+      <div class="gallery-controls">
+        <button id="prev" aria-label="Iepriekšējais attēls">←</button>
+        <button id="next" aria-label="Nākamais attēls">→</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // PNG attēlu pārvietošana
+    const stage = document.getElementById('stage');
+
+    document.querySelectorAll('.draggable').forEach(item => {
+      let startX, startY, itemX, itemY;
+      let dragged = false;
+
+      item.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+
+        const stageRect = stage.getBoundingClientRect();
+        const itemRect = item.getBoundingClientRect();
+
+        startX = event.clientX;
+        startY = event.clientY;
+
+        itemX = ((itemRect.left + itemRect.width / 2 - stageRect.left)
+          / stageRect.width) * 100;
+
+        itemY = ((itemRect.top + itemRect.height / 2 - stageRect.top)
+          / stageRect.height) * 100;
+
+        dragged = false;
+        item.classList.add('dragging');
+        item.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+
+      item.addEventListener('pointermove', event => {
+        if (!item.hasPointerCapture(event.pointerId)) return;
+
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+
+        if (Math.abs(dx) + Math.abs(dy) > 5) dragged = true;
+
+        if (dragged) {
+          const rect = stage.getBoundingClientRect();
+
+          const x = Math.max(2, Math.min(98,
+            itemX + dx / rect.width * 100));
+
+          const y = Math.max(2, Math.min(98,
+            itemY + dy / rect.height * 100));
+
+          item.style.left = x + '%';
+          item.style.top = y + '%';
+        }
+      });
+
+      function finishDrag() {
+        item.classList.remove('dragging');
+      }
+
+      item.addEventListener('pointerup', finishDrag);
+      item.addEventListener('pointercancel', finishDrag);
+    });
+
+    // Galerijas attēli
+    const galleryImages = [
+      'mt-galerija1.jpg',
+      'mt-galerija2.jpg',
+      'mt-galerija3.jpg',
+      'mt-galerija4.jpg'
+    ];
+
+    let currentImage = 0;
+    const galleryImage = document.getElementById('galleryImage');
+
+    function showImage() {
+      galleryImage.src = galleryImages[currentImage];
+    }
+
+    document.getElementById('prev').addEventListener('click', () => {
+      currentImage =
+        (currentImage - 1 + galleryImages.length) % galleryImages.length;
+      showImage();
+    });
+
+    document.getElementById('next').addEventListener('click', () => {
+      currentImage = (currentImage + 1) % galleryImages.length;
+      showImage();
+    });
+  </script>
 </body>
 </html>
