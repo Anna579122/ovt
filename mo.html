@@ -1,11 +1,355 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="lv">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MO</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap');
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff}
-body{font-family:'Podkova',Georgia,serif;color:#000}
-a{position:absolute;top:20px;left:24px;color:#000;text-decoration:none;font-size:30px;font-weight:700}
-</style></head>
-<body><a href="index.html" aria-label="Atpakaļ">←</a></body></html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MO</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Podkova', Georgia, serif;
+      background: white;
+    }
+
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Fona attēls */
+    #stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('mo-fons.jpg') center / cover no-repeat;
+      opacity: 0.7;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Atgriešanās poga */
+    .back {
+      position: absolute;
+      top: 20px;
+      left: 25px;
+      z-index: 50;
+      color: black;
+      text-decoration: none;
+      font-size: 38px;
+    }
+
+    /* Pārvietojamie PNG attēli */
+    .draggable {
+      position: absolute;
+      display: block;
+      width: 900px;
+      max-width: 45vw;
+      height: auto;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    .draggable:active {
+      cursor: grabbing;
+    }
+
+    .draggable.dragging {
+      z-index: 30;
+    }
+
+    /* Attēlu galerija */
+    .gallery {
+      position: absolute;
+      left: 50%;
+      top: 65%;
+      transform: translate(-50%, -50%);
+      width: min(550px, 85vw);
+      z-index: 15;
+      text-align: center;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .gallery.dragging {
+      z-index: 40;
+      cursor: grabbing;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 500px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .gallery-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+      margin-top: 8px;
+    }
+
+    .gallery button {
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: 30px;
+      cursor: pointer;
+      color: black;
+      touch-action: manipulation;
+    }
+
+    .gallery button:hover {
+      opacity: 0.5;
+    }
+
+    @media (max-width: 600px) {
+      .draggable {
+        width: 250px;
+        max-width: 65vw;
+      }
+
+      .gallery {
+        width: 85vw;
+      }
+
+      .gallery img {
+        height: 160px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="stage">
+
+    <!-- Atgriešanās poga -->
+    <a class="back" href="index.html">←</a>
+
+    <!-- Pārvietojamie PNG attēli -->
+    <img class="draggable" src="mo1.png"
+         style="left: 15%; top: 20%;" alt="">
+
+    <img class="draggable" src="mo2.png"
+         style="left: 55%; top: 15%;" alt="">
+
+    <img class="draggable" src="mo3.png"
+         style="left: 75%; top: 55%;" alt="">
+
+    <img class="draggable" src="mo4.png"
+         style="left: 25%; top: 60%;" alt="">
+
+    <img class="draggable" src="mo5.png"
+        style="left: 25%; top: 60%;" alt="">
+
+    <img class="draggable" src="mo6.png"
+        style="left: 25%; top: 60%;" alt="">
+
+    <!-- Galerija -->
+    <div class="gallery">
+
+      <img id="galleryImage"
+           src="mo-galerija1.jpg"
+           alt="Galerijas attēls">
+
+      <div class="gallery-controls">
+        <button id="prev" aria-label="Iepriekšējais attēls">←</button>
+        <button id="next" aria-label="Nākamais attēls">→</button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    const stage = document.getElementById('stage');
+
+    // PNG attēlu pārvietošana
+    document.querySelectorAll('.draggable').forEach(item => {
+
+      let startX, startY, itemX, itemY;
+      let dragged = false;
+
+      item.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+
+        const stageRect = stage.getBoundingClientRect();
+        const itemRect = item.getBoundingClientRect();
+
+        startX = event.clientX;
+        startY = event.clientY;
+
+        itemX = (
+          (itemRect.left + itemRect.width / 2 - stageRect.left)
+          / stageRect.width
+        ) * 100;
+
+        itemY = (
+          (itemRect.top + itemRect.height / 2 - stageRect.top)
+          / stageRect.height
+        ) * 100;
+
+        dragged = false;
+        item.classList.add('dragging');
+        item.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+
+      item.addEventListener('pointermove', event => {
+        if (!item.hasPointerCapture(event.pointerId)) return;
+
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+
+        if (Math.abs(dx) + Math.abs(dy) > 5) {
+          dragged = true;
+        }
+
+        if (dragged) {
+          const rect = stage.getBoundingClientRect();
+
+          const x = Math.max(2, Math.min(98,
+            itemX + dx / rect.width * 100
+          ));
+
+          const y = Math.max(2, Math.min(98,
+            itemY + dy / rect.height * 100
+          ));
+
+          item.style.left = x + '%';
+          item.style.top = y + '%';
+        }
+      });
+
+      function finishDrag() {
+        item.classList.remove('dragging');
+      }
+
+      item.addEventListener('pointerup', finishDrag);
+      item.addEventListener('pointercancel', finishDrag);
+    });
+
+
+    // Galerijas attēli
+    const galleryImages = [
+      'mo-galerija1.jpg',
+      'mo-galerija2.jpg',
+      'mo-galerija3.jpg',
+      'mo-galerija4.jpg'
+    ];
+
+    let currentImage = 0;
+
+    const galleryImage = document.getElementById('galleryImage');
+
+    function showImage() {
+      galleryImage.src = galleryImages[currentImage];
+    }
+
+    // Iepriekšējais attēls
+    document.getElementById('prev').addEventListener('click', () => {
+      currentImage =
+        (currentImage - 1 + galleryImages.length) % galleryImages.length;
+
+      showImage();
+    });
+
+    // Nākamais attēls
+    document.getElementById('next').addEventListener('click', () => {
+      currentImage =
+        (currentImage + 1) % galleryImages.length;
+
+      showImage();
+    });
+
+
+    // Galerijas pārvietošana
+    const gallery = document.querySelector('.gallery');
+
+    let galleryStartX = 0;
+    let galleryStartY = 0;
+    let galleryX = 50;
+    let galleryY = 65;
+    let galleryDragging = false;
+
+    gallery.addEventListener('pointerdown', event => {
+      if (event.target.closest('button')) return;
+      if (event.button !== 0) return;
+
+      galleryStartX = event.clientX;
+      galleryStartY = event.clientY;
+
+      galleryDragging = true;
+      gallery.classList.add('dragging');
+      gallery.setPointerCapture(event.pointerId);
+    });
+
+    gallery.addEventListener('pointermove', event => {
+      if (!galleryDragging) return;
+
+      const dx = event.clientX - galleryStartX;
+      const dy = event.clientY - galleryStartY;
+
+      const rect = stage.getBoundingClientRect();
+
+      gallery.style.left =
+        Math.max(5, Math.min(95,
+          galleryX + dx / rect.width * 100
+        )) + '%';
+
+      gallery.style.top =
+        Math.max(5, Math.min(95,
+          galleryY + dy / rect.height * 100
+        )) + '%';
+    });
+
+    function finishGalleryDrag() {
+      if (!galleryDragging) return;
+
+      const rect = stage.getBoundingClientRect();
+      const galleryRect = gallery.getBoundingClientRect();
+
+      galleryX = (
+        (galleryRect.left + galleryRect.width / 2 - rect.left)
+        / rect.width
+      ) * 100;
+
+      galleryY = (
+        (galleryRect.top + galleryRect.height / 2 - rect.top)
+        / rect.height
+      ) * 100;
+
+      galleryDragging = false;
+      gallery.classList.remove('dragging');
+    }
+
+    gallery.addEventListener('pointerup', finishGalleryDrag);
+    gallery.addEventListener('pointercancel', finishGalleryDrag);
+
+  </script>
+</body>
+</html>
