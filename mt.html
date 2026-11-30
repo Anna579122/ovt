@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MT</title>
+  <title>MO</title>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap');
@@ -39,7 +39,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: url('mt-fons.jpg') center / cover no-repeat;
+      background: url('mo-fons.jpg') center / cover no-repeat;
       opacity: 0.7;
       z-index: 0;
       pointer-events: none;
@@ -60,7 +60,7 @@
     .draggable {
       position: absolute;
       display: block;
-      width: 500px;
+      width: 900px;
       max-width: 45vw;
       height: auto;
       cursor: grab;
@@ -99,7 +99,7 @@
 
     .gallery img {
       width: 100%;
-      height: 350px;
+      height: 500px;
       object-fit: contain;
       display: block;
       pointer-events: none;
@@ -151,23 +151,23 @@
     <a class="back" href="index.html">←</a>
 
     <!-- Pārvietojamie PNG attēli -->
-    <img class="draggable" src="mt1.png"
+    <img class="draggable" src="mo1.png"
          style="left: 15%; top: 20%;" alt="">
 
-    <img class="draggable" src="mt2.png"
+    <img class="draggable" src="mo2.png"
          style="left: 55%; top: 15%;" alt="">
 
-    <img class="draggable" src="mt3.png"
+    <img class="draggable" src="mo3.png"
          style="left: 75%; top: 55%;" alt="">
 
-    <img class="draggable" src="mt4.png"
+    <img class="draggable" src="mo4.png"
          style="left: 25%; top: 60%;" alt="">
 
     <!-- Galerija -->
     <div class="gallery">
 
       <img id="galleryImage"
-           src="mt-galerija1.jpg"
+           src="mo-galerija1.jpg"
            alt="Galerijas attēls">
 
       <div class="gallery-controls">
@@ -250,10 +250,10 @@
 
     // Galerijas attēli
     const galleryImages = [
-      'mt-galerija1.jpg',
-      'mt-galerija2.jpg',
-      'mt-galerija3.jpg',
-      'mt-galerija4.jpg'
+      'mo-galerija1.jpg',
+      'mo-galerija2.jpg',
+      'mo-galerija3.jpg',
+      'mo-galerija4.jpg'
     ];
 
     let currentImage = 0;
