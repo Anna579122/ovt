@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VD</title>
+  <title>MT</title>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap');
@@ -40,7 +40,7 @@
       position: absolute;
       inset: 0;
       background: url('mt-fons.jpg') center / cover no-repeat;
-      opacity: 0.3;
+      opacity: 0.7;
       z-index: 0;
       pointer-events: none;
     }
@@ -50,7 +50,7 @@
       position: absolute;
       top: 20px;
       left: 25px;
-      z-index: 20;
+      z-index: 50;
       color: black;
       text-decoration: none;
       font-size: 38px;
@@ -60,8 +60,8 @@
     .draggable {
       position: absolute;
       display: block;
-      width: 180px;
-      max-width: 30vw;
+      width: 500px;
+      max-width: 45vw;
       height: auto;
       cursor: grab;
       user-select: none;
@@ -75,25 +75,34 @@
     }
 
     .draggable.dragging {
-      z-index: 10;
+      z-index: 30;
     }
 
     /* Attēlu galerija */
     .gallery {
       position: absolute;
       left: 50%;
-      bottom: 25px;
-      transform: translateX(-50%);
-      width: min(420px, 85vw);
+      top: 65%;
+      transform: translate(-50%, -50%);
+      width: min(550px, 85vw);
       z-index: 15;
       text-align: center;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .gallery.dragging {
+      z-index: 40;
+      cursor: grabbing;
     }
 
     .gallery img {
       width: 100%;
-      height: 220px;
+      height: 350px;
       object-fit: contain;
       display: block;
+      pointer-events: none;
     }
 
     .gallery-controls {
@@ -111,6 +120,7 @@
       font-size: 30px;
       cursor: pointer;
       color: black;
+      touch-action: manipulation;
     }
 
     .gallery button:hover {
@@ -119,7 +129,12 @@
 
     @media (max-width: 600px) {
       .draggable {
-        width: 120px;
+        width: 250px;
+        max-width: 65vw;
+      }
+
+      .gallery {
+        width: 85vw;
       }
 
       .gallery img {
@@ -132,38 +147,44 @@
 <body>
   <main id="stage">
 
+    <!-- Atgriešanās poga -->
     <a class="back" href="index.html">←</a>
 
     <!-- Pārvietojamie PNG attēli -->
     <img class="draggable" src="mt1.png"
-         style="left: 15%; top: 20%;">
+         style="left: 15%; top: 20%;" alt="">
 
     <img class="draggable" src="mt2.png"
-         style="left: 55%; top: 15%;">
+         style="left: 55%; top: 15%;" alt="">
 
     <img class="draggable" src="mt3.png"
-         style="left: 75%; top: 55%;">
+         style="left: 75%; top: 55%;" alt="">
 
     <img class="draggable" src="mt4.png"
-         style="left: 25%; top: 60%;">
+         style="left: 25%; top: 60%;" alt="">
 
     <!-- Galerija -->
     <div class="gallery">
-      <img id="galleryImage" src="galerija1.jpg" alt="Galerijas attēls">
+
+      <img id="galleryImage"
+           src="mt-galerija1.jpg"
+           alt="Galerijas attēls">
 
       <div class="gallery-controls">
         <button id="prev" aria-label="Iepriekšējais attēls">←</button>
         <button id="next" aria-label="Nākamais attēls">→</button>
       </div>
+
     </div>
 
   </main>
 
   <script>
-    // PNG attēlu pārvietošana
     const stage = document.getElementById('stage');
 
+    // PNG attēlu pārvietošana
     document.querySelectorAll('.draggable').forEach(item => {
+
       let startX, startY, itemX, itemY;
       let dragged = false;
 
@@ -176,11 +197,15 @@
         startX = event.clientX;
         startY = event.clientY;
 
-        itemX = ((itemRect.left + itemRect.width / 2 - stageRect.left)
-          / stageRect.width) * 100;
+        itemX = (
+          (itemRect.left + itemRect.width / 2 - stageRect.left)
+          / stageRect.width
+        ) * 100;
 
-        itemY = ((itemRect.top + itemRect.height / 2 - stageRect.top)
-          / stageRect.height) * 100;
+        itemY = (
+          (itemRect.top + itemRect.height / 2 - stageRect.top)
+          / stageRect.height
+        ) * 100;
 
         dragged = false;
         item.classList.add('dragging');
@@ -194,16 +219,20 @@
         const dx = event.clientX - startX;
         const dy = event.clientY - startY;
 
-        if (Math.abs(dx) + Math.abs(dy) > 5) dragged = true;
+        if (Math.abs(dx) + Math.abs(dy) > 5) {
+          dragged = true;
+        }
 
         if (dragged) {
           const rect = stage.getBoundingClientRect();
 
           const x = Math.max(2, Math.min(98,
-            itemX + dx / rect.width * 100));
+            itemX + dx / rect.width * 100
+          ));
 
           const y = Math.max(2, Math.min(98,
-            itemY + dy / rect.height * 100));
+            itemY + dy / rect.height * 100
+          ));
 
           item.style.left = x + '%';
           item.style.top = y + '%';
@@ -218,6 +247,7 @@
       item.addEventListener('pointercancel', finishDrag);
     });
 
+
     // Galerijas attēli
     const galleryImages = [
       'mt-galerija1.jpg',
@@ -227,22 +257,93 @@
     ];
 
     let currentImage = 0;
+
     const galleryImage = document.getElementById('galleryImage');
 
     function showImage() {
       galleryImage.src = galleryImages[currentImage];
     }
 
+    // Iepriekšējais attēls
     document.getElementById('prev').addEventListener('click', () => {
       currentImage =
         (currentImage - 1 + galleryImages.length) % galleryImages.length;
+
       showImage();
     });
 
+    // Nākamais attēls
     document.getElementById('next').addEventListener('click', () => {
-      currentImage = (currentImage + 1) % galleryImages.length;
+      currentImage =
+        (currentImage + 1) % galleryImages.length;
+
       showImage();
     });
+
+
+    // Galerijas pārvietošana
+    const gallery = document.querySelector('.gallery');
+
+    let galleryStartX = 0;
+    let galleryStartY = 0;
+    let galleryX = 50;
+    let galleryY = 65;
+    let galleryDragging = false;
+
+    gallery.addEventListener('pointerdown', event => {
+      if (event.target.closest('button')) return;
+      if (event.button !== 0) return;
+
+      galleryStartX = event.clientX;
+      galleryStartY = event.clientY;
+
+      galleryDragging = true;
+      gallery.classList.add('dragging');
+      gallery.setPointerCapture(event.pointerId);
+    });
+
+    gallery.addEventListener('pointermove', event => {
+      if (!galleryDragging) return;
+
+      const dx = event.clientX - galleryStartX;
+      const dy = event.clientY - galleryStartY;
+
+      const rect = stage.getBoundingClientRect();
+
+      gallery.style.left =
+        Math.max(5, Math.min(95,
+          galleryX + dx / rect.width * 100
+        )) + '%';
+
+      gallery.style.top =
+        Math.max(5, Math.min(95,
+          galleryY + dy / rect.height * 100
+        )) + '%';
+    });
+
+    function finishGalleryDrag() {
+      if (!galleryDragging) return;
+
+      const rect = stage.getBoundingClientRect();
+      const galleryRect = gallery.getBoundingClientRect();
+
+      galleryX = (
+        (galleryRect.left + galleryRect.width / 2 - rect.left)
+        / rect.width
+      ) * 100;
+
+      galleryY = (
+        (galleryRect.top + galleryRect.height / 2 - rect.top)
+        / rect.height
+      ) * 100;
+
+      galleryDragging = false;
+      gallery.classList.remove('dragging');
+    }
+
+    gallery.addEventListener('pointerup', finishGalleryDrag);
+    gallery.addEventListener('pointercancel', finishGalleryDrag);
+
   </script>
 </body>
 </html>
