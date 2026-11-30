@@ -9,12 +9,28 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
     body { font-family: 'Podkova', Georgia, serif; background: white; }
+
     #stage {
-      position: relative; width: 100vw; height: 100vh; height: 100svh;
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
       overflow: hidden;
-      /* Nomaini fons.jpg uz sava attēla precīzu faila nosaukumu */
+      isolation: isolate;
+    }
+    
+    #stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
       background-image: url('fons.jpg');
-      background-size: cover; background-position: center; background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.3;
+      z-index: -1;
+    }
+
     }
     .initial {
       position: absolute; transform: translate(-50%, -50%); display: block;
